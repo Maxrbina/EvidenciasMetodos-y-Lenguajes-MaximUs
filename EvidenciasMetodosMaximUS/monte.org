@@ -1,0 +1,284 @@
+#+HTML_HEAD: <link rel="preconnect" href="https://fonts.googleapis.com">
+#+HTML_HEAD: <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+#+HTML_HEAD: <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,300..800;1,300..800&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+
+
+#+HTML_HEAD: <style>
+#+HTML_HEAD:   body {
+#+HTML_HEAD:     font-family: 'Source Code Pro', monospace;
+#+HTML_HEAD:     font-optical-sizing: auto;
+#+HTML_HEAD:     font-weight: 400;
+#+HTML_HEAD:     font-style: normal;
+#+HTML_HEAD:     line-height: 1.8;
+#+HTML_HEAD:     font-size: 18px; 
+#+HTML_HEAD:     color: #24292e;
+#+HTML_HEAD:     max-width: 900px;
+#+HTML_HEAD:     margin: 40px auto;
+#+HTML_HEAD:     padding: 0 20px;
+#+HTML_HEAD:     background-color: #fbfbfa;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   h1, h2, h3, h4 {
+#+HTML_HEAD:     color: #111418;
+#+HTML_HEAD:     font-weight: 700;
+#+HTML_HEAD:     margin-top: 1.5em;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   pre, code {
+#+HTML_HEAD:     font-family: 'Source Code Pro', monospace;
+#+HTML_HEAD:     background-color: #f1f3f5;
+#+HTML_HEAD:     border-radius: 4px;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   pre {
+#+HTML_HEAD:     padding: 15px;
+#+HTML_HEAD:     overflow-x: auto;
+#+HTML_HEAD:     border: 1px solid #e1e4e8;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   code {
+#+HTML_HEAD:     padding: 2px 6px;
+#+HTML_HEAD:     font-size: 0.9em;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   table {
+#+HTML_HEAD:     border-collapse: collapse;
+#+HTML_HEAD:     width: 100%;
+#+HTML_HEAD:     margin: 20px 0;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   th, td {
+#+HTML_HEAD:     border: 1px solid #dfe2e5;
+#+HTML_HEAD:     padding: 10px 12px;
+#+HTML_HEAD:     text-align: left;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   th {
+#+HTML_HEAD:     background-color: #f6f8fa;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   blockquote {
+#+HTML_HEAD:     border-left: 4px solid #dfe2e5;
+#+HTML_HEAD:     margin: 0;
+#+HTML_HEAD:     padding-left: 15px;
+#+HTML_HEAD:     color: #6a737d;
+#+HTML_HEAD:   }
+#+HTML_HEAD: </style>
+
+#+OPTIONS: html-style:nil toc:t num:nil
+#+LANGUAGE: es
+#+TITLE: Simulación Monte Carlo: teoría y pasos en Excel
+
+* Método Monte Carlo
+
+** ¿Qué es?
+
+La simulación Monte Carlo es una técnica que usa *números aleatorios* para imitar el comportamiento de un sistema en el que interviene la incertidumbre. En lugar de calcular una sola respuesta exacta, se repite el experimento muchas veces y se analiza el resultado promedio.
+
+Se usa cuando el sistema es demasiado complejo para resolverlo con una fórmula directa, o cuando la variable de interés (por ejemplo, la demanda diaria de un producto) no es constante, sino que cambia de un día a otro.
+
+** ¿Cuándo se utiliza?
+
+- Control de inventarios (cuántas piezas comprar o tener en almacén).
+- Líneas de espera y atención a clientes.
+- Pronóstico de ventas y de demanda.
+- Evaluación de riesgos en proyectos y en finanzas.
+
+
+* Ejercicio: compra de llantas
+
+** Planteamiento
+
+Una llantera registró durante 200 días cuántas llantas de un modelo se vendieron por día. Con esos datos se quiere simular la demanda de 20 días y compararla con la demanda esperada diaria.
+
+| Demanda de llantas | Frecuencia (días) |
+|--------------------+-------------------|
+|                  0 |                10 |
+|                  1 |                20 |
+|                  2 |                40 |
+|                  3 |                60 |
+|                  4 |                40 |
+|                  5 |                30 |
+|              Total |               200 |
+
+* Resolver el ejercicio en Excel
+
+** Paso 1: Capturar los datos históricos
+
+Escribe la demanda en la columna A (A2:A7) y las frecuencias en la columna B (B2:B7). En B8 calcula el total de días:
+
+#+begin_src 
+=SUMA(B2:B7)       
+#+end_src
+
+El resultado debe ser 200.
+
+** Paso 2: Calcular la probabilidad de ocurrencia
+
+En C2 divide la frecuencia entre el total y copia la fórmula hasta C7..
+
+#+begin_src 
+=SUMA(C2:C7)
+#+end_src
+
+La suma de las probabilidades (C7) debe dar 1.
+
+| Demanda | Frecuencia | Probabilidad |
+|---------+------------+--------------|
+|       0 |         10 |         0.05 |
+|       1 |         20 |         0.10 |
+|       2 |         40 |         0.20 |
+|       3 |         60 |         0.30 |
+|       4 |         40 |         0.20 |
+|       5 |         30 |         0.15 |
+|   Total |        200 |            1 |
+
+** Paso 3: Calcular el valor esperado (demanda esperada diaria)
+
+Desarrollado a mano:
+
+#+begin_src 
+0(0.05) + 1(0.10) + 2(0.20) + 3(0.30) + 4(0.20) + 5(0.15) = 2.95 llantas por día
+#+end_src
+
+** Paso 4: Construir la probabilidad acumulativa y los rangos
+
+Crea una segunda tabla con estas columnas:
+
+- *Probabilidad rango menor:* en la primera fila es 0; en las demás, es la probabilidad acumulativa de la fila anterior.
+- *Probabilidad acumulativa:* rango menor + probabilidad de esa fila.
+- *Demanda de llantas:* el valor de demanda al que corresponde el rango.
+
+#+begin_src 
+Rango menor (B11):   0
+Rango menor (B12):   =C11
+Acumulativa (C11):   =B11+A11
+#+end_src
+
+| Probabilidad | Rango menor | Acumulativa | Demanda |
+|--------------+-------------+-------------+---------|
+|         0.05 |           0 |        0.05 |       0 |
+|         0.10 |        0.05 |        0.15 |       1 |
+|         0.20 |        0.15 |        0.35 |       2 |
+|         0.30 |        0.35 |        0.65 |       3 |
+|         0.20 |        0.65 |        0.85 |       4 |
+|         0.15 |        0.85 |           1 |       5 |
+
+Así, un número aleatorio entre 0 y 0.05 equivale a demanda 0; entre 0.05 y 0.15, a demanda 1; y así sucesivamente.
+
+** Paso 5: Generar los números aleatorios
+
+Escribe los días del 1 al 20 y, a un lado, un número aleatorio por cada día:
+
+#+begin_src 
+=ALEATORIO()     
+#+end_src
+
+Cada vez que Excel recalcula, los números cambian. Si quieres conservar una simulación, copia la columna y pégala como *valores*.
+
+Argumentos de la fórmula:
+
+| Argumento     | Qué es                                                                                        |
+|---------------+-----------------------------------------------------------------------------------------------|
+| F2            | Número aleatorio que se busca                                                                 |
+| $B$11:$D$16   | Tabla de búsqueda; la primera columna (B) es el rango menor                                   |
+| 3             | Columna de la tabla de la que se devuelve el resultado (D, la demanda de llantas)             |
+| 1             | Búsqueda aproximada (VERDADERO): encuentra el mayor rango menor que sea menor o igual a F2    |
+
+Los signos $ fijan la tabla para que no se desplace al copiar la fórmula hacia abajo. La primera columna de la tabla debe estar ordenada de menor a mayor.
+
+Otra opción equivalente es combinar =INDICE= y =COINCIDIR=:
+
+#+begin_src
+=INDICE($D$11:$D$16;COINCIDIR(F2;$B$11:$B$16;1))
+
+#+end_src
+
+** Paso 7: Calcular el promedio simulado
+
+Suma las demandas simuladas y divídelas entre el número de días evaluados. Escribe la primera fórmula junto al día 10 (H11) y la segunda junto al día 20 (H21):
+
+#+begin_src
+=SUMA(G2:G11)/10        // promedio de los primeros 10 días
+=SUMA(G2:G21)/20        // promedio de los 20 días
+#+end_src
+
+En inglés es =SUM(G2:G11)/10=. También se puede usar =PROMEDIO(G2:G11)=, que da el mismo resultado.
+
+* Resultados de la simulación
+
+| Día | Número aleatorio | Demanda simulada |
+|-----+------------------+------------------|
+|   1 |             0.05 |                0 |
+|   2 |             0.14 |                1 |
+|   3 |             0.93 |                5 |
+|   4 |             0.29 |                2 |
+|   5 |             0.59 |                3 |
+|   6 |             0.20 |                2 |
+|   7 |             0.64 |                3 |
+|   8 |             0.55 |                3 |
+|   9 |             0.08 |                1 |
+|  10 |             0.92 |                5 |
+|  11 |             0.60 |                3 |
+|  12 |             0.21 |                2 |
+|  13 |             0.31 |                2 |
+|  14 |             0.53 |                3 |
+|  15 |             0.29 |                2 |
+|  16 |             0.38 |                3 |
+|  17 |             0.85 |                4 |
+|  18 |             0.87 |                5 |
+|  19 |             0.05 |                0 |
+|  20 |             0.23 |                2 |
+
+#+begin_quote
+Los números 0.05 y 0.85 se muestran redondeados a dos decimales; el valor real es ligeramente menor, por eso quedan en el rango de demanda 0 y 4.
+#+end_quote
+
+| Medida                                  | Valor |
+|-----------------------------------------+-------|
+| Demanda esperada diaria (teórica)       |  2.95 |
+| Promedio simulado de los primeros 10 días |   2.5 |
+| Promedio simulado de los 20 días        |  2.55 |
+
+** Segunda simulación
+
+Al volver a generar los números aleatorios se obtiene otra corrida. En esta, el promedio de los 10 días es 3 y el de los 20 días es 2.95, igual a la demanda esperada.
+
+| Día | Número aleatorio | Demanda simulada |
+|-----+------------------+------------------|
+|   1 |             0.94 |                5 |
+|   2 |             0.03 |                0 |
+|   3 |             0.31 |                2 |
+|   4 |             0.08 |                1 |
+|   5 |             0.29 |                2 |
+|   6 |             0.81 |                4 |
+|   7 |             0.98 |                5 |
+|   8 |             0.63 |                3 |
+|   9 |             0.97 |                5 |
+|  10 |             0.48 |                3 |
+|  11 |             0.42 |                3 |
+|  12 |             0.61 |                3 |
+|  13 |             0.75 |                4 |
+|  14 |             0.71 |                4 |
+|  15 |             0.59 |                3 |
+|  16 |             0.54 |                3 |
+|  17 |             0.19 |                2 |
+|  18 |             0.16 |                2 |
+|  19 |             0.57 |                3 |
+|  20 |             0.15 |                2 |
+
+| Medida                                    | Valor |
+|-------------------------------------------+-------|
+| Demanda esperada diaria (teórica)         |  2.95 |
+| Promedio simulado de los primeros 10 días |     3 |
+| Promedio simulado de los 20 días          |  2.95 |
+
+Como los números aleatorios cambian en cada corrida, el promedio simulado también cambia; lo importante es que se mantiene cerca del valor esperado.
+
+* Conclusión
+
+El promedio simulado (2.5 con 10 días y 2.55 con 20 días) es cercano a la demanda esperada de 2.95 llantas por día. La diferencia se debe a que la simulación es una muestra pequeña y aleatoria; al aumentar el número de días simulados, el promedio se aproxima cada vez más al valor esperado. Con este resultado, la llantera puede planear sus compras de inventario considerando una demanda diaria cercana a 3 llantas.
+
+* Resumen de fórmulas en Excel
+
+| Paso | Fórmula (español)                                  | Para qué sirve                       |
+|------+----------------------------------------------------+--------------------------------------|
+|    1 | =SUMA(B2:B7)                                       | Total de días                        |
+|    2 | =B2/$B$8                                           | Probabilidad de ocurrencia           |
+|    3 | =SUMAPRODUCTO(A2:A7;C2:C7)                         | Valor esperado                       |
+|    4 | =B11+A11                                           | Probabilidad acumulativa             |
+|    5 | =ALEATORIO()                                       | Número aleatorio                     |
+|    6 | =BUSCARV(F2;$B$11:$D$16;3;1)                       | Demanda simulada                     |
+|    7 | =SUMA(G2:G11)/10  y  =SUMA(G2:G21)/20              | Promedio simulado (10 y 20 días)     |

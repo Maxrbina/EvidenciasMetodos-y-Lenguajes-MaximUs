@@ -1,0 +1,325 @@
+#+HTML_HEAD: <link rel="preconnect" href="https://fonts.googleapis.com">
+#+HTML_HEAD: <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+#+HTML_HEAD: <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,300..800;1,300..800&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+
+
+#+HTML_HEAD: <style>
+#+HTML_HEAD:   body {
+#+HTML_HEAD:     font-family: 'Source Code Pro', monospace;
+#+HTML_HEAD:     font-optical-sizing: auto;
+#+HTML_HEAD:     font-weight: 400;
+#+HTML_HEAD:     font-style: normal;
+#+HTML_HEAD:     line-height: 1.8;
+#+HTML_HEAD:     font-size: 18px; 
+#+HTML_HEAD:     color: #24292e;
+#+HTML_HEAD:     max-width: 900px;
+#+HTML_HEAD:     margin: 40px auto;
+#+HTML_HEAD:     padding: 0 20px;
+#+HTML_HEAD:     background-color: #fbfbfa;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   h1, h2, h3, h4 {
+#+HTML_HEAD:     color: #111418;
+#+HTML_HEAD:     font-weight: 700;
+#+HTML_HEAD:     margin-top: 1.5em;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   pre, code {
+#+HTML_HEAD:     font-family: 'Source Code Pro', monospace;
+#+HTML_HEAD:     background-color: #f1f3f5;
+#+HTML_HEAD:     border-radius: 4px;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   pre {
+#+HTML_HEAD:     padding: 15px;
+#+HTML_HEAD:     overflow-x: auto;
+#+HTML_HEAD:     border: 1px solid #e1e4e8;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   code {
+#+HTML_HEAD:     padding: 2px 6px;
+#+HTML_HEAD:     font-size: 0.9em;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   table {
+#+HTML_HEAD:     border-collapse: collapse;
+#+HTML_HEAD:     width: 100%;
+#+HTML_HEAD:     margin: 20px 0;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   th, td {
+#+HTML_HEAD:     border: 1px solid #dfe2e5;
+#+HTML_HEAD:     padding: 10px 12px;
+#+HTML_HEAD:     text-align: left;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   th {
+#+HTML_HEAD:     background-color: #f6f8fa;
+#+HTML_HEAD:   }
+#+HTML_HEAD:   blockquote {
+#+HTML_HEAD:     border-left: 4px solid #dfe2e5;
+#+HTML_HEAD:     margin: 0;
+#+HTML_HEAD:     padding-left: 15px;
+#+HTML_HEAD:     color: #6a737d;
+#+HTML_HEAD:   }
+#+HTML_HEAD: </style>
+
+#+OPTIONS: html-style:nil toc:t num:nil
+#+LANGUAGE: es
+#+TITLE: Árboles de decisiones: teoría y ejercicios
+
+* Árboles de decisiones
+
+** ¿Qué es?
+
+Un árbol de decisiones es un diagrama que representa, de izquierda a derecha, las alternativas que se pueden elegir, los eventos inciertos que pueden ocurrir después de cada elección y el pago (ganancia o pérdida) que resulta en cada caso. Sirve para tomar decisiones en situaciones de riesgo, es decir, cuando se conocen o se estiman las probabilidades de cada evento.
+
+** Elementos del árbol
+
+| Símbolo | Nombre                | Significado                                                                 |
+|---------+-----------------------+-----------------------------------------------------------------------------|
+| [ ]     | Punto de decisión     | Aquí quien decide elige una alternativa (se dibuja como un cuadrado)        |
+| (O)     | Nodo de incertidumbre | Aquí interviene el azar: se presentan eventos con cierta probabilidad       |
+| //      | Podar                 | Marca una rama que se descarta porque otra alternativa es mejor             |
+
+** Estructura
+
+#+begin_example
+                              /---- Evento 1   P(evento 1) ---- Pago 1
+          Alternativa 1      /
+   /--------------------- (O) ----- Evento 2   P(evento 2) ---- Pago 2
+  /                          \
+[ ]                           \---- Evento 3   P(evento 3) ---- Pago 3
+  \
+   \--------------------- Alternativa 2 ------------------------ Pago 4
+#+end_example
+
+- Del punto de decisión salen las *alternativas*.
+- De cada nodo de incertidumbre salen los *eventos*, cada uno con su probabilidad P(evento).
+- Al final de cada rama se anota el *pago*.
+- Las probabilidades de los eventos que salen de un mismo nodo deben sumar 1.
+
+** Valor Monetario Esperado (VME)
+
+El VME es el criterio central que permite resolver los árboles de decisiones y darles sentido cuantitativo en situaciones de riesgo. Representa el promedio ponderado a largo plazo que se obtendría si la decisión se repitiera muchas veces bajo condiciones idénticas.
+
+Se calcula multiplicando cada pago por su probabilidad y sumando los resultados:
+
+#+begin_src
+VME = (Pago 1)(P1) + (Pago 2)(P2) + ... + (Pago n)(Pn)
+#+end_src
+
+Conocer y calcular el VME en un árbol de decisiones sirve para:
+
+- Cuantificar el valor de los nodos de incertidumbre.
+- Colapsar todos los pagos posibles y sus probabilidades en una sola cifra.
+- Seleccionar la alternativa óptima: se puede maximizar (utilidades) o minimizar (costos).
+- Podar ramas y descartar alternativas desfavorables.
+- Resolver decisiones secuenciales.
+
+** Pasos para resolver un árbol de decisiones
+
+1. Dibujar el árbol de izquierda a derecha, con el punto de decisión, las alternativas, los nodos de incertidumbre y los eventos.
+2. Anotar la probabilidad de cada evento y el pago neto al final de cada rama (ingresos menos costos).
+3. Calcular el VME de cada nodo de incertidumbre, trabajando de derecha a izquierda.
+4. En el punto de decisión, comparar los VME de las alternativas y elegir el mayor (o el menor, si son costos).
+5. Podar las ramas de las alternativas descartadas.
+
+* Ejercicios
+
+** Ejemplo de clase: la rifa
+
+*** Planteamiento
+
+Suponga que compra en $1,000 un boleto de rifa, la cual paga como premio $50,000. Hay dos eventos posibles: usted gana o pierde la rifa. Las probabilidades son 1/100 de ganar y 99/100 de perder.
+
+*** Pago neto de cada evento
+
+Si gana, recibe $50,000 pero pagó $1,000 por el boleto, así que el pago neto es 50,000 - 1,000 = 49,000. Si pierde, solo pierde lo que pagó.
+
+| Evento | x (pago neto) | f(x)   |
+|--------+---------------+--------|
+| Gana   |        49,000 | 1/100  |
+| Pierde |        -1,000 | 99/100 |
+
+*** Árbol
+
+#+begin_example
+                            /---- Ganas    P = 1/100 ---- 49,000
+          Si juego         /
+   /------------------- (O)
+  /      VME = -500        \
+[ ]                         \---- Pierdes  P = 99/100 --- -1,000
+  \
+   \------ No juego ------------------------------------- 0
+#+end_example
+
+*** Cálculo del VME
+
+#+begin_src
+Si juego:    49,000 (1/100) + (-1,000)(99/100) = 490 - 990 = -500
+No juego:    0
+#+end_src
+
+*** Decisión
+
+El VME de jugar es -$500 y el de no jugar es $0. Como 0 es mayor que -500, *conviene no jugar*; se poda la rama "Si juego".
+
+** Ejercicio 1: Licitación de proyecto de desarrollo de software
+
+*** Planteamiento
+
+Una consultora tecnológica evalúa participar en una licitación para desarrollar una plataforma institucional. Preparar y presentar la propuesta técnica tiene un costo administrativo de $15,000 (no reembolsable si pierde). Se estima que la probabilidad de ganar la licitación es de 0.35 y de perderla es de 0.65. Si gana, el contrato generará una utilidad bruta de $90,000. La otra alternativa es no participar en la licitación, lo cual no genera costos ni ingresos ($0).
+
+*** Pago neto de cada evento
+
+El costo de $15,000 se paga en cuanto se decide participar, sin importar si se gana o se pierde.
+
+| Alternativa  | Evento | Probabilidad | Cálculo del pago neto | Pago neto |
+|--------------+--------+--------------+-----------------------+-----------|
+| Participar   | Ganar  |         0.35 | 90,000 - 15,000       |    75,000 |
+| Participar   | Perder |         0.65 | 0 - 15,000            |   -15,000 |
+| No participar | -     |            - | -                     |         0 |
+
+*** Árbol
+
+#+begin_example
+                                /---- Ganar    P = 0.35 ---- 75,000
+          Participar           /
+   /-------------------- (O)
+  /      VME = 16,500          \
+[ ]                             \---- Perder   P = 0.65 ---- -15,000
+  \
+   \---- No participar ------------------------------------- 0
+#+end_example
+
+*** Cálculo del VME
+
+#+begin_src
+Participar:      75,000 (0.35) + (-15,000)(0.65) = 26,250 - 9,750 = 16,500
+No participar:   0
+#+end_src
+
+*** Decisión
+
+El VME de participar es $16,500 y el de no participar es $0. *Conviene participar en la licitación*; se poda la rama "No participar".
+
+** Ejercicio 2: Capacidad de producción y demanda estacional
+
+*** Planteamiento
+
+Una empresa manufacturera debe decidir entre dos alternativas para la próxima temporada:
+
+- *Alternativa A (Ampliar turno):* requiere una inversión fija de $40,000. Si la demanda es alta (P = 0.60), se venderán 10,000 unidades con una utilidad de $12 por unidad. Si la demanda es baja (P = 0.40), se venderán 4,000 unidades con la misma utilidad unitaria.
+- *Alternativa B (Mantener capacidad actual):* no requiere inversión inicial. Si la demanda es alta (P = 0.60), la capacidad máxima limita las ventas a 6,000 unidades con utilidad de $12 por unidad. Si la demanda es baja (P = 0.40), se venden 4,000 unidades con utilidad de $12 por unidad.
+
+*** Pago neto de cada evento
+
+| Alternativa | Demanda | Probabilidad | Cálculo del pago neto  | Pago neto |
+|-------------+---------+--------------+------------------------+-----------|
+| A           | Alta    |         0.60 | 10,000 x 12 - 40,000   |    80,000 |
+| A           | Baja    |         0.40 | 4,000 x 12 - 40,000    |     8,000 |
+| B           | Alta    |         0.60 | 6,000 x 12             |    72,000 |
+| B           | Baja    |         0.40 | 4,000 x 12             |    48,000 |
+
+*** Árbol
+
+#+begin_example
+                                    /---- Demanda alta   P = 0.60 ---- 80,000
+     Ampliar turno (A)             /
+   /--------------------------- (O)
+  /      VME = 51,200              \---- Demanda baja   P = 0.40 ----  8,000
+[ ]
+  \                                    /---- Demanda alta   P = 0.60 ---- 72,000
+   \--------------------------- (O)
+     Mantener capacidad (B)        \---- Demanda baja   P = 0.40 ---- 48,000
+     VME = 62,400
+#+end_example
+
+*** Cálculo del VME
+
+#+begin_src
+Alternativa A:   80,000 (0.60) + 8,000 (0.40)  = 48,000 + 3,200  = 51,200
+Alternativa B:   72,000 (0.60) + 48,000 (0.40) = 43,200 + 19,200 = 62,400
+#+end_src
+
+*** Decisión
+
+El VME de la alternativa B ($62,400) es mayor que el de la alternativa A ($51,200). *Conviene mantener la capacidad actual*; se poda la rama "Ampliar turno". Aunque ampliar el turno da la mayor utilidad cuando la demanda es alta, la inversión de $40,000 reduce mucho el resultado si la demanda es baja.
+
+** Ejercicio 3: Nuevo producto o producto actual con publicidad
+
+*** Planteamiento
+
+Un fabricante está considerando la producción de un nuevo producto. La utilidad incremental es de $10 por unidad y la inversión necesaria en equipo es de $50,000. El estimado de la demanda es como sigue:
+
+| Escenario       | Unidades | Probabilidad |
+|-----------------+----------+--------------|
+| Ventas bajas    |    4,000 |         0.30 |
+| Ventas medianas |    6,000 |         0.50 |
+| Ventas altas    |    8,000 |         0.20 |
+
+Tiene la opción de seguir con el producto actual, que le presenta ventas de 2,500 unidades con una utilidad de $5.5 por unidad si no hace publicidad. Si destina $14,000 en publicidad, podría conseguir, con una probabilidad del 80%, ventas de 5,500 unidades, y con una probabilidad del 20%, que estas sean de 4,000 unidades.
+
+*** Pago neto de cada evento
+
+| Alternativa                   | Evento          | Probabilidad | Cálculo del pago neto  | Pago neto |
+|-------------------------------+-----------------+--------------+------------------------+-----------|
+| Producir el nuevo producto    | Ventas bajas    |         0.30 | 4,000 x 10 - 50,000    |   -10,000 |
+| Producir el nuevo producto    | Ventas medianas |         0.50 | 6,000 x 10 - 50,000    |    10,000 |
+| Producir el nuevo producto    | Ventas altas    |         0.20 | 8,000 x 10 - 50,000    |    30,000 |
+| Producto actual sin publicidad | -              |            - | 2,500 x 5.5            |    13,750 |
+| Producto actual con publicidad | Ventas de 5,500 |        0.80 | 5,500 x 5.5 - 14,000   |    16,250 |
+| Producto actual con publicidad | Ventas de 4,000 |        0.20 | 4,000 x 5.5 - 14,000   |     8,000 |
+
+*** Árbol
+
+Este es un problema de decisión secuencial: dentro de la alternativa "producto actual" hay un segundo punto de decisión (con o sin publicidad).
+
+#+begin_example
+                                       /---- Ventas bajas     P = 0.30 ---- -10,000
+      Producir nuevo producto         /
+   /----------------------------- (O) ------ Ventas medianas  P = 0.50 ----  10,000
+  /        VME = 8,000                \
+ /                                     \---- Ventas altas     P = 0.20 ----  30,000
+[ ]
+ \
+  \      Seguir con el producto actual
+   \----------------------------- [ ] ---- Sin publicidad ------------------------ 13,750
+         VME = 14,600                 \
+                                       \---- Con publicidad ---- (O) ---- Ventas de 5,500   P = 0.80 ---- 16,250
+                                             VME = 14,600          \---- Ventas de 4,000   P = 0.20 ----  8,000
+#+end_example
+
+*** Cálculo del VME
+
+Se resuelve de derecha a izquierda. Primero el nodo de incertidumbre de la publicidad, luego el segundo punto de decisión y al final el primero.
+
+#+begin_src
+Con publicidad:           16,250 (0.80) + 8,000 (0.20) = 13,000 + 1,600 = 14,600
+Sin publicidad:           13,750
+
+Segundo punto de decisión (producto actual): se elige el mayor, 14,600 (con publicidad)
+
+Nuevo producto:           (-10,000)(0.30) + 10,000 (0.50) + 30,000 (0.20)
+                        = -3,000 + 5,000 + 6,000 = 8,000
+#+end_src
+
+*** Decisión
+
+Se comparan las dos alternativas del primer punto de decisión: el nuevo producto tiene un VME de $8,000 y el producto actual con publicidad tiene un VME de $14,600. *Conviene seguir con el producto actual e invertir en publicidad*. Se podan las ramas "Producir el nuevo producto" y "Sin publicidad" ($13,750).
+
+* Resumen de resultados
+
+| Ejercicio                  | Alternativa     |       VME | Decisión   |
+|----------------------------+-----------------+-----------+------------|
+| Rifa                       | Si juego        |      -500 |            |
+|                            | No juego        |         0 | No jugar   |
+| 1. Licitación de software  | Participar      |    16,500 | Participar |
+|                            | No participar   |         0 |            |
+| 2. Capacidad de producción | A (ampliar)     |    51,200 |            |
+|                            | B (mantener)    |    62,400 | Alternativa B |
+| 3. Nuevo producto o producto actual | Producir nuevo producto | 8,000 |            |
+|                            | Actual sin publicidad | 13,750 |            |
+|                            | Actual con publicidad | 14,600 | Actual con publicidad |
+
+* Resumen de fórmulas
+
+| Concepto                 | Fórmula                          |
+|--------------------------+----------------------------------|
+| Pago neto                | Ingresos - costos                |
+| VME de un nodo           | Suma de (pago x probabilidad)    |
+| Decisión (utilidades)    | Elegir la alternativa de mayor VME |

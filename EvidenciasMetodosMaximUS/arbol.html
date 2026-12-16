@@ -1,0 +1,870 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es">
+<head>
+<!-- 2026-12-04 vie 05:10 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Árboles de decisiones: teoría y ejercicios</title>
+<meta name="author" content="Maxim" />
+<meta name="generator" content="Org Mode" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,300..800;1,300..800&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body {
+font-family: 'Source Code Pro', monospace;
+font-optical-sizing: auto;
+font-weight: 400;
+font-style: normal;
+line-height: 1.8;
+font-size: 18px;
+color: #24292e;
+max-width: 900px;
+margin: 40px auto;
+padding: 0 20px;
+background-color: #fbfbfa;
+}
+h1, h2, h3, h4 {
+color: #111418;
+font-weight: 700;
+margin-top: 1.5em;
+}
+pre, code {
+font-family: 'Source Code Pro', monospace;
+background-color: #f1f3f5;
+border-radius: 4px;
+}
+pre {
+padding: 15px;
+overflow-x: auto;
+border: 1px solid #e1e4e8;
+}
+code {
+padding: 2px 6px;
+font-size: 0.9em;
+}
+table {
+border-collapse: collapse;
+width: 100%;
+margin: 20px 0;
+}
+th, td {
+border: 1px solid #dfe2e5;
+padding: 10px 12px;
+text-align: left;
+}
+th {
+background-color: #f6f8fa;
+}
+blockquote {
+border-left: 4px solid #dfe2e5;
+margin: 0;
+padding-left: 15px;
+color: #6a737d;
+}
+</style>
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">Árboles de decisiones: teoría y ejercicios</h1>
+<div id="table-of-contents" role="doc-toc">
+<h2>&Iacute;ndice</h2>
+<div id="text-table-of-contents" role="doc-toc">
+<ul>
+<li><a href="#org6afa8b7">Árboles de decisiones</a>
+<ul>
+<li><a href="#org7c8dae4">¿Qué es?</a></li>
+<li><a href="#orge847d25">Elementos del árbol</a></li>
+<li><a href="#orgf71a348">Estructura</a></li>
+<li><a href="#orgf9eb14e">Valor Monetario Esperado (VME)</a></li>
+<li><a href="#org9c2b56c">Pasos para resolver un árbol de decisiones</a></li>
+</ul>
+</li>
+<li><a href="#orga8ff8fd">Ejercicios</a>
+<ul>
+<li><a href="#org714b2fb">Ejemplo de clase: la rifa</a>
+<ul>
+<li><a href="#orga7c05bc">Planteamiento</a></li>
+<li><a href="#orgec50c73">Pago neto de cada evento</a></li>
+<li><a href="#orgab26db3">Árbol</a></li>
+<li><a href="#orge14cac5">Cálculo del VME</a></li>
+<li><a href="#org7dcd7c3">Decisión</a></li>
+</ul>
+</li>
+<li><a href="#org300dca7">Ejercicio 1: Licitación de proyecto de desarrollo de software</a>
+<ul>
+<li><a href="#org1801571">Planteamiento</a></li>
+<li><a href="#orgad28211">Pago neto de cada evento</a></li>
+<li><a href="#org0b9eee1">Árbol</a></li>
+<li><a href="#org6db3f15">Cálculo del VME</a></li>
+<li><a href="#org62879d3">Decisión</a></li>
+</ul>
+</li>
+<li><a href="#org8f5887f">Ejercicio 2: Capacidad de producción y demanda estacional</a>
+<ul>
+<li><a href="#org9a91bef">Planteamiento</a></li>
+<li><a href="#org131bc6c">Pago neto de cada evento</a></li>
+<li><a href="#org0027fb6">Árbol</a></li>
+<li><a href="#org5b89fba">Cálculo del VME</a></li>
+<li><a href="#org6977cff">Decisión</a></li>
+</ul>
+</li>
+<li><a href="#orgfac9118">Ejercicio 3: Nuevo producto o producto actual con publicidad</a>
+<ul>
+<li><a href="#org38baee8">Planteamiento</a></li>
+<li><a href="#orgfc4b382">Pago neto de cada evento</a></li>
+<li><a href="#org9406aa2">Árbol</a></li>
+<li><a href="#org8a75481">Cálculo del VME</a></li>
+<li><a href="#org066d4a0">Decisión</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#org414fed0">Resumen de resultados</a></li>
+<li><a href="#orgf1c80ef">Resumen de fórmulas</a></li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org6afa8b7" class="outline-2">
+<h2 id="org6afa8b7">Árboles de decisiones</h2>
+<div class="outline-text-2" id="text-org6afa8b7">
+</div>
+<div id="outline-container-org7c8dae4" class="outline-3">
+<h3 id="org7c8dae4">¿Qué es?</h3>
+<div class="outline-text-3" id="text-org7c8dae4">
+<p>
+Un árbol de decisiones es un diagrama que representa, de izquierda a derecha, las alternativas que se pueden elegir, los eventos inciertos que pueden ocurrir después de cada elección y el pago (ganancia o pérdida) que resulta en cada caso. Sirve para tomar decisiones en situaciones de riesgo, es decir, cuando se conocen o se estiman las probabilidades de cada evento.
+</p>
+</div>
+</div>
+<div id="outline-container-orge847d25" class="outline-3">
+<h3 id="orge847d25">Elementos del árbol</h3>
+<div class="outline-text-3" id="text-orge847d25">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Símbolo</th>
+<th scope="col" class="org-left">Nombre</th>
+<th scope="col" class="org-left">Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">[ ]</td>
+<td class="org-left">Punto de decisión</td>
+<td class="org-left">Aquí quien decide elige una alternativa (se dibuja como un cuadrado)</td>
+</tr>
+
+<tr>
+<td class="org-left">(O)</td>
+<td class="org-left">Nodo de incertidumbre</td>
+<td class="org-left">Aquí interviene el azar: se presentan eventos con cierta probabilidad</td>
+</tr>
+
+<tr>
+<td class="org-left">//</td>
+<td class="org-left">Podar</td>
+<td class="org-left">Marca una rama que se descarta porque otra alternativa es mejor</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-orgf71a348" class="outline-3">
+<h3 id="orgf71a348">Estructura</h3>
+<div class="outline-text-3" id="text-orgf71a348">
+<pre class="example" id="org2c2a3e7">
+                              /---- Evento 1   P(evento 1) ---- Pago 1
+          Alternativa 1      /
+   /--------------------- (O) ----- Evento 2   P(evento 2) ---- Pago 2
+  /                          \
+[ ]                           \---- Evento 3   P(evento 3) ---- Pago 3
+  \
+   \--------------------- Alternativa 2 ------------------------ Pago 4
+</pre>
+
+<ul class="org-ul">
+<li>Del punto de decisión salen las <b>alternativas</b>.</li>
+<li>De cada nodo de incertidumbre salen los <b>eventos</b>, cada uno con su probabilidad P(evento).</li>
+<li>Al final de cada rama se anota el <b>pago</b>.</li>
+<li>Las probabilidades de los eventos que salen de un mismo nodo deben sumar 1.</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-orgf9eb14e" class="outline-3">
+<h3 id="orgf9eb14e">Valor Monetario Esperado (VME)</h3>
+<div class="outline-text-3" id="text-orgf9eb14e">
+<p>
+El VME es el criterio central que permite resolver los árboles de decisiones y darles sentido cuantitativo en situaciones de riesgo. Representa el promedio ponderado a largo plazo que se obtendría si la decisión se repitiera muchas veces bajo condiciones idénticas.
+</p>
+
+<p>
+Se calcula multiplicando cada pago por su probabilidad y sumando los resultados:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-nil">VME = (Pago 1)(P1) + (Pago 2)(P2) + ... + (Pago n)(Pn)
+</pre>
+</div>
+
+<p>
+Conocer y calcular el VME en un árbol de decisiones sirve para:
+</p>
+
+<ul class="org-ul">
+<li>Cuantificar el valor de los nodos de incertidumbre.</li>
+<li>Colapsar todos los pagos posibles y sus probabilidades en una sola cifra.</li>
+<li>Seleccionar la alternativa óptima: se puede maximizar (utilidades) o minimizar (costos).</li>
+<li>Podar ramas y descartar alternativas desfavorables.</li>
+<li>Resolver decisiones secuenciales.</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org9c2b56c" class="outline-3">
+<h3 id="org9c2b56c">Pasos para resolver un árbol de decisiones</h3>
+<div class="outline-text-3" id="text-org9c2b56c">
+<ol class="org-ol">
+<li>Dibujar el árbol de izquierda a derecha, con el punto de decisión, las alternativas, los nodos de incertidumbre y los eventos.</li>
+<li>Anotar la probabilidad de cada evento y el pago neto al final de cada rama (ingresos menos costos).</li>
+<li>Calcular el VME de cada nodo de incertidumbre, trabajando de derecha a izquierda.</li>
+<li>En el punto de decisión, comparar los VME de las alternativas y elegir el mayor (o el menor, si son costos).</li>
+<li>Podar las ramas de las alternativas descartadas.</li>
+</ol>
+</div>
+</div>
+</div>
+<div id="outline-container-orga8ff8fd" class="outline-2">
+<h2 id="orga8ff8fd">Ejercicios</h2>
+<div class="outline-text-2" id="text-orga8ff8fd">
+</div>
+<div id="outline-container-org714b2fb" class="outline-3">
+<h3 id="org714b2fb">Ejemplo de clase: la rifa</h3>
+<div class="outline-text-3" id="text-org714b2fb">
+</div>
+<div id="outline-container-orga7c05bc" class="outline-4">
+<h4 id="orga7c05bc">Planteamiento</h4>
+<div class="outline-text-4" id="text-orga7c05bc">
+<p>
+Suponga que compra en $1,000 un boleto de rifa, la cual paga como premio $50,000. Hay dos eventos posibles: usted gana o pierde la rifa. Las probabilidades son 1/100 de ganar y 99/100 de perder.
+</p>
+</div>
+</div>
+<div id="outline-container-orgec50c73" class="outline-4">
+<h4 id="orgec50c73">Pago neto de cada evento</h4>
+<div class="outline-text-4" id="text-orgec50c73">
+<p>
+Si gana, recibe $50,000 pero pagó $1,000 por el boleto, así que el pago neto es 50,000 - 1,000 = 49,000. Si pierde, solo pierde lo que pagó.
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Evento</th>
+<th scope="col" class="org-left">x (pago neto)</th>
+<th scope="col" class="org-left">f(x)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Gana</td>
+<td class="org-left">49,000</td>
+<td class="org-left">1/100</td>
+</tr>
+
+<tr>
+<td class="org-left">Pierde</td>
+<td class="org-left">-1,000</td>
+<td class="org-left">99/100</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-orgab26db3" class="outline-4">
+<h4 id="orgab26db3">Árbol</h4>
+<div class="outline-text-4" id="text-orgab26db3">
+<pre class="example" id="org4c2c035">
+                            /---- Ganas    P = 1/100 ---- 49,000
+          Si juego         /
+   /------------------- (O)
+  /      VME = -500        \
+[ ]                         \---- Pierdes  P = 99/100 --- -1,000
+  \
+   \------ No juego ------------------------------------- 0
+</pre>
+</div>
+</div>
+<div id="outline-container-orge14cac5" class="outline-4">
+<h4 id="orge14cac5">Cálculo del VME</h4>
+<div class="outline-text-4" id="text-orge14cac5">
+<div class="org-src-container">
+<pre class="src src-nil">Si juego:    49,000 (1/100) + (-1,000)(99/100) = 490 - 990 = -500
+No juego:    0
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-org7dcd7c3" class="outline-4">
+<h4 id="org7dcd7c3">Decisión</h4>
+<div class="outline-text-4" id="text-org7dcd7c3">
+<p>
+El VME de jugar es -$500 y el de no jugar es $0. Como 0 es mayor que -500, <b>conviene no jugar</b>; se poda la rama "Si juego".
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-org300dca7" class="outline-3">
+<h3 id="org300dca7">Ejercicio 1: Licitación de proyecto de desarrollo de software</h3>
+<div class="outline-text-3" id="text-org300dca7">
+</div>
+<div id="outline-container-org1801571" class="outline-4">
+<h4 id="org1801571">Planteamiento</h4>
+<div class="outline-text-4" id="text-org1801571">
+<p>
+Una consultora tecnológica evalúa participar en una licitación para desarrollar una plataforma institucional. Preparar y presentar la propuesta técnica tiene un costo administrativo de $15,000 (no reembolsable si pierde). Se estima que la probabilidad de ganar la licitación es de 0.35 y de perderla es de 0.65. Si gana, el contrato generará una utilidad bruta de $90,000. La otra alternativa es no participar en la licitación, lo cual no genera costos ni ingresos ($0).
+</p>
+</div>
+</div>
+<div id="outline-container-orgad28211" class="outline-4">
+<h4 id="orgad28211">Pago neto de cada evento</h4>
+<div class="outline-text-4" id="text-orgad28211">
+<p>
+El costo de $15,000 se paga en cuanto se decide participar, sin importar si se gana o se pierde.
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Alternativa</th>
+<th scope="col" class="org-left">Evento</th>
+<th scope="col" class="org-right">Probabilidad</th>
+<th scope="col" class="org-left">Cálculo del pago neto</th>
+<th scope="col" class="org-left">Pago neto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Participar</td>
+<td class="org-left">Ganar</td>
+<td class="org-right">0.35</td>
+<td class="org-left">90,000 - 15,000</td>
+<td class="org-left">75,000</td>
+</tr>
+
+<tr>
+<td class="org-left">Participar</td>
+<td class="org-left">Perder</td>
+<td class="org-right">0.65</td>
+<td class="org-left">0 - 15,000</td>
+<td class="org-left">-15,000</td>
+</tr>
+
+<tr>
+<td class="org-left">No participar</td>
+<td class="org-left">-</td>
+<td class="org-right">-</td>
+<td class="org-left">-</td>
+<td class="org-left">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-org0b9eee1" class="outline-4">
+<h4 id="org0b9eee1">Árbol</h4>
+<div class="outline-text-4" id="text-org0b9eee1">
+<pre class="example" id="org4596eb8">
+                                /---- Ganar    P = 0.35 ---- 75,000
+          Participar           /
+   /-------------------- (O)
+  /      VME = 16,500          \
+[ ]                             \---- Perder   P = 0.65 ---- -15,000
+  \
+   \---- No participar ------------------------------------- 0
+</pre>
+</div>
+</div>
+<div id="outline-container-org6db3f15" class="outline-4">
+<h4 id="org6db3f15">Cálculo del VME</h4>
+<div class="outline-text-4" id="text-org6db3f15">
+<div class="org-src-container">
+<pre class="src src-nil">Participar:      75,000 (0.35) + (-15,000)(0.65) = 26,250 - 9,750 = 16,500
+No participar:   0
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-org62879d3" class="outline-4">
+<h4 id="org62879d3">Decisión</h4>
+<div class="outline-text-4" id="text-org62879d3">
+<p>
+El VME de participar es $16,500 y el de no participar es $0. <b>Conviene participar en la licitación</b>; se poda la rama "No participar".
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-org8f5887f" class="outline-3">
+<h3 id="org8f5887f">Ejercicio 2: Capacidad de producción y demanda estacional</h3>
+<div class="outline-text-3" id="text-org8f5887f">
+</div>
+<div id="outline-container-org9a91bef" class="outline-4">
+<h4 id="org9a91bef">Planteamiento</h4>
+<div class="outline-text-4" id="text-org9a91bef">
+<p>
+Una empresa manufacturera debe decidir entre dos alternativas para la próxima temporada:
+</p>
+
+<ul class="org-ul">
+<li><b>Alternativa A (Ampliar turno):</b> requiere una inversión fija de $40,000. Si la demanda es alta (P = 0.60), se venderán 10,000 unidades con una utilidad de $12 por unidad. Si la demanda es baja (P = 0.40), se venderán 4,000 unidades con la misma utilidad unitaria.</li>
+<li><b>Alternativa B (Mantener capacidad actual):</b> no requiere inversión inicial. Si la demanda es alta (P = 0.60), la capacidad máxima limita las ventas a 6,000 unidades con utilidad de $12 por unidad. Si la demanda es baja (P = 0.40), se venden 4,000 unidades con utilidad de $12 por unidad.</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org131bc6c" class="outline-4">
+<h4 id="org131bc6c">Pago neto de cada evento</h4>
+<div class="outline-text-4" id="text-org131bc6c">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Alternativa</th>
+<th scope="col" class="org-left">Demanda</th>
+<th scope="col" class="org-right">Probabilidad</th>
+<th scope="col" class="org-left">Cálculo del pago neto</th>
+<th scope="col" class="org-left">Pago neto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">A</td>
+<td class="org-left">Alta</td>
+<td class="org-right">0.60</td>
+<td class="org-left">10,000 x 12 - 40,000</td>
+<td class="org-left">80,000</td>
+</tr>
+
+<tr>
+<td class="org-left">A</td>
+<td class="org-left">Baja</td>
+<td class="org-right">0.40</td>
+<td class="org-left">4,000 x 12 - 40,000</td>
+<td class="org-left">8,000</td>
+</tr>
+
+<tr>
+<td class="org-left">B</td>
+<td class="org-left">Alta</td>
+<td class="org-right">0.60</td>
+<td class="org-left">6,000 x 12</td>
+<td class="org-left">72,000</td>
+</tr>
+
+<tr>
+<td class="org-left">B</td>
+<td class="org-left">Baja</td>
+<td class="org-right">0.40</td>
+<td class="org-left">4,000 x 12</td>
+<td class="org-left">48,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-org0027fb6" class="outline-4">
+<h4 id="org0027fb6">Árbol</h4>
+<div class="outline-text-4" id="text-org0027fb6">
+<pre class="example" id="org6f6f31e">
+                                    /---- Demanda alta   P = 0.60 ---- 80,000
+     Ampliar turno (A)             /
+   /--------------------------- (O)
+  /      VME = 51,200              \---- Demanda baja   P = 0.40 ----  8,000
+[ ]
+  \                                    /---- Demanda alta   P = 0.60 ---- 72,000
+   \--------------------------- (O)
+     Mantener capacidad (B)        \---- Demanda baja   P = 0.40 ---- 48,000
+     VME = 62,400
+</pre>
+</div>
+</div>
+<div id="outline-container-org5b89fba" class="outline-4">
+<h4 id="org5b89fba">Cálculo del VME</h4>
+<div class="outline-text-4" id="text-org5b89fba">
+<div class="org-src-container">
+<pre class="src src-nil">Alternativa A:   80,000 (0.60) + 8,000 (0.40)  = 48,000 + 3,200  = 51,200
+Alternativa B:   72,000 (0.60) + 48,000 (0.40) = 43,200 + 19,200 = 62,400
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-org6977cff" class="outline-4">
+<h4 id="org6977cff">Decisión</h4>
+<div class="outline-text-4" id="text-org6977cff">
+<p>
+El VME de la alternativa B ($62,400) es mayor que el de la alternativa A ($51,200). <b>Conviene mantener la capacidad actual</b>; se poda la rama "Ampliar turno". Aunque ampliar el turno da la mayor utilidad cuando la demanda es alta, la inversión de $40,000 reduce mucho el resultado si la demanda es baja.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-orgfac9118" class="outline-3">
+<h3 id="orgfac9118">Ejercicio 3: Nuevo producto o producto actual con publicidad</h3>
+<div class="outline-text-3" id="text-orgfac9118">
+</div>
+<div id="outline-container-org38baee8" class="outline-4">
+<h4 id="org38baee8">Planteamiento</h4>
+<div class="outline-text-4" id="text-org38baee8">
+<p>
+Un fabricante está considerando la producción de un nuevo producto. La utilidad incremental es de $10 por unidad y la inversión necesaria en equipo es de $50,000. El estimado de la demanda es como sigue:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-right" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Escenario</th>
+<th scope="col" class="org-left">Unidades</th>
+<th scope="col" class="org-right">Probabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Ventas bajas</td>
+<td class="org-left">4,000</td>
+<td class="org-right">0.30</td>
+</tr>
+
+<tr>
+<td class="org-left">Ventas medianas</td>
+<td class="org-left">6,000</td>
+<td class="org-right">0.50</td>
+</tr>
+
+<tr>
+<td class="org-left">Ventas altas</td>
+<td class="org-left">8,000</td>
+<td class="org-right">0.20</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Tiene la opción de seguir con el producto actual, que le presenta ventas de 2,500 unidades con una utilidad de $5.5 por unidad si no hace publicidad. Si destina $14,000 en publicidad, podría conseguir, con una probabilidad del 80%, ventas de 5,500 unidades, y con una probabilidad del 20%, que estas sean de 4,000 unidades.
+</p>
+</div>
+</div>
+<div id="outline-container-orgfc4b382" class="outline-4">
+<h4 id="orgfc4b382">Pago neto de cada evento</h4>
+<div class="outline-text-4" id="text-orgfc4b382">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Alternativa</th>
+<th scope="col" class="org-left">Evento</th>
+<th scope="col" class="org-right">Probabilidad</th>
+<th scope="col" class="org-left">Cálculo del pago neto</th>
+<th scope="col" class="org-left">Pago neto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Producir el nuevo producto</td>
+<td class="org-left">Ventas bajas</td>
+<td class="org-right">0.30</td>
+<td class="org-left">4,000 x 10 - 50,000</td>
+<td class="org-left">-10,000</td>
+</tr>
+
+<tr>
+<td class="org-left">Producir el nuevo producto</td>
+<td class="org-left">Ventas medianas</td>
+<td class="org-right">0.50</td>
+<td class="org-left">6,000 x 10 - 50,000</td>
+<td class="org-left">10,000</td>
+</tr>
+
+<tr>
+<td class="org-left">Producir el nuevo producto</td>
+<td class="org-left">Ventas altas</td>
+<td class="org-right">0.20</td>
+<td class="org-left">8,000 x 10 - 50,000</td>
+<td class="org-left">30,000</td>
+</tr>
+
+<tr>
+<td class="org-left">Producto actual sin publicidad</td>
+<td class="org-left">-</td>
+<td class="org-right">-</td>
+<td class="org-left">2,500 x 5.5</td>
+<td class="org-left">13,750</td>
+</tr>
+
+<tr>
+<td class="org-left">Producto actual con publicidad</td>
+<td class="org-left">Ventas de 5,500</td>
+<td class="org-right">0.80</td>
+<td class="org-left">5,500 x 5.5 - 14,000</td>
+<td class="org-left">16,250</td>
+</tr>
+
+<tr>
+<td class="org-left">Producto actual con publicidad</td>
+<td class="org-left">Ventas de 4,000</td>
+<td class="org-right">0.20</td>
+<td class="org-left">4,000 x 5.5 - 14,000</td>
+<td class="org-left">8,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-org9406aa2" class="outline-4">
+<h4 id="org9406aa2">Árbol</h4>
+<div class="outline-text-4" id="text-org9406aa2">
+<p>
+Este es un problema de decisión secuencial: dentro de la alternativa "producto actual" hay un segundo punto de decisión (con o sin publicidad).
+</p>
+
+<pre class="example" id="orgabeaf1e">
+                                       /---- Ventas bajas     P = 0.30 ---- -10,000
+      Producir nuevo producto         /
+   /----------------------------- (O) ------ Ventas medianas  P = 0.50 ----  10,000
+  /        VME = 8,000                \
+ /                                     \---- Ventas altas     P = 0.20 ----  30,000
+[ ]
+ \
+  \      Seguir con el producto actual
+   \----------------------------- [ ] ---- Sin publicidad ------------------------ 13,750
+         VME = 14,600                 \
+                                       \---- Con publicidad ---- (O) ---- Ventas de 5,500   P = 0.80 ---- 16,250
+                                             VME = 14,600          \---- Ventas de 4,000   P = 0.20 ----  8,000
+</pre>
+</div>
+</div>
+<div id="outline-container-org8a75481" class="outline-4">
+<h4 id="org8a75481">Cálculo del VME</h4>
+<div class="outline-text-4" id="text-org8a75481">
+<p>
+Se resuelve de derecha a izquierda. Primero el nodo de incertidumbre de la publicidad, luego el segundo punto de decisión y al final el primero.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-nil">Con publicidad:           16,250 (0.80) + 8,000 (0.20) = 13,000 + 1,600 = 14,600
+Sin publicidad:           13,750
+
+Segundo punto de decisión (producto actual): se elige el mayor, 14,600 (con publicidad)
+
+Nuevo producto:           (-10,000)(0.30) + 10,000 (0.50) + 30,000 (0.20)
+                        = -3,000 + 5,000 + 6,000 = 8,000
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-org066d4a0" class="outline-4">
+<h4 id="org066d4a0">Decisión</h4>
+<div class="outline-text-4" id="text-org066d4a0">
+<p>
+Se comparan las dos alternativas del primer punto de decisión: el nuevo producto tiene un VME de $8,000 y el producto actual con publicidad tiene un VME de $14,600. <b>Conviene seguir con el producto actual e invertir en publicidad</b>. Se podan las ramas "Producir el nuevo producto" y "Sin publicidad" ($13,750).
+</p>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-org414fed0" class="outline-2">
+<h2 id="org414fed0">Resumen de resultados</h2>
+<div class="outline-text-2" id="text-org414fed0">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Ejercicio</th>
+<th scope="col" class="org-left">Alternativa</th>
+<th scope="col" class="org-left">VME</th>
+<th scope="col" class="org-left">Decisión</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Rifa</td>
+<td class="org-left">Si juego</td>
+<td class="org-left">-500</td>
+<td class="org-left">&#xa0;</td>
+</tr>
+
+<tr>
+<td class="org-left">&#xa0;</td>
+<td class="org-left">No juego</td>
+<td class="org-left">0</td>
+<td class="org-left">No jugar</td>
+</tr>
+
+<tr>
+<td class="org-left">1. Licitación de software</td>
+<td class="org-left">Participar</td>
+<td class="org-left">16,500</td>
+<td class="org-left">Participar</td>
+</tr>
+
+<tr>
+<td class="org-left">&#xa0;</td>
+<td class="org-left">No participar</td>
+<td class="org-left">0</td>
+<td class="org-left">&#xa0;</td>
+</tr>
+
+<tr>
+<td class="org-left">2. Capacidad de producción</td>
+<td class="org-left">A (ampliar)</td>
+<td class="org-left">51,200</td>
+<td class="org-left">&#xa0;</td>
+</tr>
+
+<tr>
+<td class="org-left">&#xa0;</td>
+<td class="org-left">B (mantener)</td>
+<td class="org-left">62,400</td>
+<td class="org-left">Alternativa B</td>
+</tr>
+
+<tr>
+<td class="org-left">3. Nuevo producto o producto actual</td>
+<td class="org-left">Producir nuevo producto</td>
+<td class="org-left">8,000</td>
+<td class="org-left">&#xa0;</td>
+</tr>
+
+<tr>
+<td class="org-left">&#xa0;</td>
+<td class="org-left">Actual sin publicidad</td>
+<td class="org-left">13,750</td>
+<td class="org-left">&#xa0;</td>
+</tr>
+
+<tr>
+<td class="org-left">&#xa0;</td>
+<td class="org-left">Actual con publicidad</td>
+<td class="org-left">14,600</td>
+<td class="org-left">Actual con publicidad</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-orgf1c80ef" class="outline-2">
+<h2 id="orgf1c80ef">Resumen de fórmulas</h2>
+<div class="outline-text-2" id="text-orgf1c80ef">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Concepto</th>
+<th scope="col" class="org-left">Fórmula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Pago neto</td>
+<td class="org-left">Ingresos - costos</td>
+</tr>
+
+<tr>
+<td class="org-left">VME de un nodo</td>
+<td class="org-left">Suma de (pago x probabilidad)</td>
+</tr>
+
+<tr>
+<td class="org-left">Decisión (utilidades)</td>
+<td class="org-left">Elegir la alternativa de mayor VME</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="postamble" class="status">
+<p class="author">Autor: Maxim</p>
+<p class="date">Created: 2026-12-04 vie 05:10</p>
+<p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
+</div>
+</body>
+</html>
